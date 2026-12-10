@@ -1,5 +1,5 @@
 // Isi jendela aplikasi portofolio macOS.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type {
   Article,
@@ -17,6 +17,7 @@ import {
   setSessionAnonKey,
   uploadFile,
 } from "./data";
+import { AppIcon, PinIcon } from "./icons";
 
 export interface AppCtx {
   data: PortfolioData;
@@ -128,12 +129,12 @@ export function ReadmeApp({ data, openApp }: AppCtx) {
 
 // --------------------------------------------------------------- FINDER ----
 const FINDER_SECTIONS = [
-  { id: "about", name: "About Me", icon: "👤", desc: "Profil & pengalaman" },
-  { id: "projects", name: "Projects", icon: "📁", desc: "Proyek pilihan" },
-  { id: "safari", name: "Blog", icon: "🧭", desc: "Tulisan Medium" },
-  { id: "gallery", name: "Gallery", icon: "🖼️", desc: "Foto kegiatan" },
-  { id: "contact", name: "Contact", icon: "✉️", desc: "Kontak & pesan" },
-  { id: "resume", name: "Resume", icon: "📄", desc: "CV (PDF)" },
+  { id: "about", name: "About Me", icon: "doc", desc: "Profil & pengalaman" },
+  { id: "projects", name: "Projects", icon: "folder", desc: "Proyek pilihan" },
+  { id: "safari", name: "Blog", icon: "safari", desc: "Tulisan Medium" },
+  { id: "gallery", name: "Gallery", icon: "gallery", desc: "Foto kegiatan" },
+  { id: "contact", name: "Contact", icon: "envelope", desc: "Kontak & pesan" },
+  { id: "resume", name: "Resume", icon: "doc-red", desc: "CV (PDF)" },
 ];
 
 export function FinderApp({ data, openApp, param, live }: AppCtx & { param?: string }) {
@@ -158,7 +159,10 @@ export function FinderApp({ data, openApp, param, live }: AppCtx & { param?: str
               setSection(s.id);
             }}
           >
-            <span>{s.icon}</span> {s.name}
+            <span className="side-icon">
+              <AppIcon app={s.icon} />
+            </span>{" "}
+            {s.name}
           </button>
         ))}
         <div className="finder-side-foot">
@@ -166,14 +170,7 @@ export function FinderApp({ data, openApp, param, live }: AppCtx & { param?: str
         </div>
       </aside>
       <main className="finder-main">
-        {project ? (
-          <ProjectDetail
-            project={project}
-            onBack={() => setProject(null)}
-            onLightbox={(list, idx) => setLb({ list, idx })}
-            openApp={openApp}
-          />
-        ) : section === "about" ? (
+        {section === "about" ? (
           <div className="about">
             <div className="readme-head">
               <Avatar url={p.avatarUrl} name={p.fullName} size={72} />
@@ -185,13 +182,18 @@ export function FinderApp({ data, openApp, param, live }: AppCtx & { param?: str
             </div>
             <p className="readme-bio">{p.bio}</p>
             <div className="readme-meta">
-              <div>📍 {p.location}</div>
+              <div>
+                <span className="meta-icon">
+                  <PinIcon size={14} />
+                </span>{" "}
+                {p.location}
+              </div>
               <div>
                 <a className="mail" href={`mailto:${p.email}`}>
                   {p.email}
                 </a>
               </div>
-              <div>📞 {p.phone}</div>
+              <div>Telepon: {p.phone}</div>
             </div>
             <h3>## Pengalaman</h3>
             {data.experiences.map((e: Experience) => (
@@ -205,29 +207,55 @@ export function FinderApp({ data, openApp, param, live }: AppCtx & { param?: str
             ))}
           </div>
         ) : section === "projects" ? (
-          <div>
-            <h3 className="finder-h">My Projects</h3>
-            <div className="proj-grid">
-              {data.projects.map((pr) => (
-                <button
-                  key={pr.id}
-                  className="proj-card"
-                  onClick={() => setProject(pr)}
-                >
-                  {pr.imageUrl ? (
-                    <img src={pr.imageUrl} alt={pr.title} loading="lazy" />
-                  ) : (
-                    <div className="proj-thumb-ph">📁</div>
-                  )}
-                  <div className="proj-card-body">
-                    <b>{pr.title}</b>
-                    <span className="muted">
-                      {pr.subtitle} {pr.year ? `· ${pr.year}` : ""}
+          <div className="proj-split">
+            <div className="proj-list">
+              <h3 className="finder-h">My Projects</h3>
+              {data.projects.map((pr) => {
+                const sel = (project ?? data.projects[0])?.id === pr.id;
+                return (
+                  <button
+                    key={pr.id}
+                    className={"proj-row" + (sel ? " active" : "")}
+                    onClick={() => setProject(pr)}
+                  >
+                    <span className="proj-row-thumb">
+                      {pr.imageUrl ? (
+                        <img src={pr.imageUrl} alt="" loading="lazy" />
+                      ) : (
+                        <AppIcon app="folder" />
+                      )}
                     </span>
-                    <span className="tech">{pr.techStack.join(" · ")}</span>
-                  </div>
-                </button>
-              ))}
+                    <span className="proj-row-body">
+                      <b>{pr.title}</b>
+                      <span className="muted">
+                        {pr.subtitle}
+                        {pr.year ? ` · ${pr.year}` : ""}
+                      </span>
+                      <span className="proj-row-desc">{pr.description}</span>
+                      <span className="tech-chips mini">
+                        {pr.techStack.slice(0, 3).map((t) => (
+                          <span key={t} className="chip">
+                            {t}
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div className="proj-detail-pane">
+              {project ?? data.projects[0] ? (
+                <ProjectDetail
+                  project={project ?? data.projects[0]}
+                  hideBack
+                  onBack={() => setProject(null)}
+                  onLightbox={(list, idx) => setLb({ list, idx })}
+                  openApp={openApp}
+                />
+              ) : (
+                <p className="muted">Belum ada proyek.</p>
+              )}
             </div>
           </div>
         ) : section === "safari" ? (
@@ -257,22 +285,27 @@ function ProjectDetail({
   onBack,
   onLightbox,
   openApp,
+  hideBack,
 }: {
   project: Project;
   onBack: () => void;
   onLightbox: (list: string[], idx: number) => void;
   openApp: (id: string, param?: string) => void;
+  hideBack?: boolean;
 }) {
   const images = project.images.length ? project.images : [project.imageUrl].filter(Boolean);
   const [main, setMain] = useState(0);
   return (
     <div className="proj-detail">
-      <button className="btn small" onClick={onBack}>
-        ← Kembali
-      </button>
+      {!hideBack && (
+        <button className="btn small" onClick={onBack}>
+          ← Kembali
+        </button>
+      )}
       <h3>{project.title}</h3>
-      <div className="muted">
-        {project.subtitle} {project.year ? `· ${project.year}` : ""}
+      <div className="proj-badges">
+        {project.subtitle && <span className="badge">{project.subtitle}</span>}
+        {project.year && <span className="badge">{project.year}</span>}
       </div>
       {images[main] && (
         <img
@@ -522,9 +555,14 @@ export function ContactBody({
         <a className="social-tile" href={`mailto:${p.email}`}>
           {p.email}
         </a>
-        <a className="social-tile" href={p.github} target="_blank" rel="noreferrer">
-          GitHub
-        </a>
+        {/* GitHub hanya dari socialLinks — tile hardcode di sini dulu
+            membuatnya muncul 2x (Github + GitHub). Tampilkan fallback
+            hanya kalau socialLinks belum memuat GitHub. */}
+        {!data.socialLinks.some((s) => s.platform === "github") && (
+          <a className="social-tile" href={p.github} target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+        )}
       </div>
       <h3>Kirim Pesan</h3>
       {sent ? (
@@ -613,29 +651,24 @@ export function SpotifyApp({ data }: AppCtx) {
   }
   return (
     <div className="spotify">
-      <h3 className="finder-h">Spotify — Pilihan Adit</h3>
-      <p className="muted" style={{ margin: "0 0 12px" }}>
-        Ketuk salah satu artis untuk melihat daftar lagunya dan memutar
-        langsung di sini.
+      <h3 className="spotify-title">Lagu Pilihan Saya</h3>
+      <p className="spotify-sub">
+        {data.spotifyArtists.map((a) => a.name).join(", ")} — tekan play
+        untuk mendengarkan.
       </p>
-      <div className="artist-grid">
+      <div className="spotify-pills" role="tablist" aria-label="Artis">
         {data.spotifyArtists.map((a) => (
           <button
             key={a.name}
             type="button"
+            role="tab"
+            aria-selected={selected.name === a.name}
             className={
-              "artist-card" + (selected.name === a.name ? " selected" : "")
+              "spotify-pill" + (selected.name === a.name ? " active" : "")
             }
             onClick={() => setSelected(a)}
           >
-            <span className="artist-disc">♪</span>
-            <b>{a.name}</b>
-            <span className="muted">{a.note}</span>
-            <span className="medium-link">
-              {selected.name === a.name
-                ? "▶ Sedang diputar di bawah"
-                : "Lihat lagu-lagunya"}
-            </span>
+            {a.name}
           </button>
         ))}
       </div>
@@ -685,58 +718,263 @@ export function SpotifyApp({ data }: AppCtx) {
 }
 
 // -------------------------------------------------------------- TERMINAL ---
+type TermLine = { t: string; k?: "cmd" | "dir" | "err" | "dim" | "ok"; path?: string };
+
+type FSFile = { type: "file"; content: string[] };
+type FSDir = { type: "dir"; children: Record<string, FSFile | FSDir> };
+type FSNode = FSFile | FSDir;
+
+function slugFile(title: string): string {
+  return (
+    title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 40) + ".txt"
+  );
+}
+
+function buildFs(data: PortfolioData): FSDir {
+  const projectFiles: Record<string, FSNode> = {};
+  data.projects.forEach((p) => {
+    projectFiles[slugFile(p.title)] = {
+      type: "file",
+      content: [
+        p.title,
+        `${p.subtitle}${p.year ? ` · ${p.year}` : ""}`,
+        "",
+        p.description,
+        "",
+        `Tech: ${p.techStack.join(", ")}`,
+        ...(p.url ? [`URL: ${p.url}`] : []),
+      ],
+    };
+  });
+  return {
+    type: "dir",
+    children: {
+      about: {
+        type: "dir",
+        children: {
+          "about.txt": {
+            type: "file",
+            content: [
+              data.profile.heroGreeting,
+              `${data.profile.headline} · ${data.profile.availability}`,
+              data.profile.location,
+              data.profile.email,
+              "",
+              data.profile.bio,
+            ],
+          },
+          "skills.txt": {
+            type: "file",
+            content: data.skillCategories.map(
+              (c) => `${c.name}: ${c.skills.map((s) => s.name).join(" · ")}`
+            ),
+          },
+          "contact.txt": {
+            type: "file",
+            content: [
+              `Email: ${data.profile.email}`,
+              `GitHub: ${data.profile.github}`,
+              ...data.socialLinks.map((s) => `${s.label}: ${s.url}`),
+            ],
+          },
+        },
+      },
+      projects: { type: "dir", children: projectFiles },
+      interests: {
+        type: "dir",
+        children: {
+          "music.txt": {
+            type: "file",
+            content: [
+              "Musik favorit:",
+              ...data.spotifyArtists.map((a) => `• ${a.name} — ${a.note}`),
+            ],
+          },
+          "games.txt": {
+            type: "file",
+            content: [
+              "Game di portfolio ini:",
+              "• Snake — buka lewat Dock atau ketik: open snake",
+              "• Tic Tac Toe — buka lewat Dock atau ketik: open tictactoe",
+            ],
+          },
+        },
+      },
+    },
+  };
+}
+
+function showPath(cwd: string[]): string {
+  return "~" + (cwd.length ? "/" + cwd.join("/") : "");
+}
+
+function resolvePath(cwd: string[], arg: string): string[] {
+  const raw = arg.trim();
+  if (raw === "" || raw === "~") return [];
+  let parts = raw.startsWith("/") ? [] : [...cwd];
+  const segs = raw.replace(/^~\/?/, "").split("/").filter(Boolean);
+  for (const s of segs) {
+    if (s === ".") continue;
+    if (s === "..") parts.pop();
+    else parts.push(s);
+  }
+  return parts;
+}
+
+function getNode(root: FSDir, path: string[]): FSNode | null {
+  let node: FSNode = root;
+  for (const p of path) {
+    if (node.type !== "dir") return null;
+    const next: FSNode | undefined = node.children[p];
+    if (!next) return null;
+    node = next;
+  }
+  return node;
+}
+
 export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
-  const [lines, setLines] = useState<string[]>([
-    "Adit Nugroho — Terminal",
-    "Ketik 'help' untuk daftar perintah.",
-    "",
+  const fs = useMemo(() => buildFs(data), [data]);
+  const [lines, setLines] = useState<TermLine[]>([
+    { t: "Welcome to adit's Terminal", k: "ok" },
+    { t: "Type \"help\" to see available commands." },
+    { t: "Try \"ls\" to see available files and directories." },
+    { t: "" },
   ]);
+  const [cwd, setCwd] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [lines]);
-  function print(out: string[]) {
+  function print(out: TermLine[]) {
     setLines((l) => [...l, ...out]);
+  }
+  function out(text: string, k?: TermLine["k"]): TermLine {
+    return { t: text, k };
   }
   function run(raw: string) {
     const cmd = raw.trim();
     const [name, ...args] = cmd.split(/\s+/);
-    print([`adit@portfolio:~$ ${cmd}`]);
-    switch ((name || "").toLowerCase()) {
+    print([{ t: cmd, k: "cmd", path: showPath(cwd) }]);
+    const lower = (name || "").toLowerCase();
+    switch (lower) {
       case "":
         break;
       case "help":
         print([
-          "Perintah yang tersedia:",
-          "  help        — daftar perintah",
-          "  about       — tentang Adit",
-          "  skills      — tech stack",
-          "  projects    — daftar proyek",
-          "  open <app>  — buka aplikasi (finder, safari, gallery, contact, resume, spotify, snake, tictactoe)",
-          "  clear       — bersihkan layar",
-          "  date        — tanggal & jam",
-          "  echo <teks> — tampilkan teks",
+          out("Available commands:"),
+          out("  ls [dir]      - List directory contents"),
+          out("  cd <dir>      - Change directory"),
+          out("  cat <file>    - Display file contents"),
+          out("  pwd           - Print working directory"),
+          out("  clear         - Clear the terminal"),
+          out("  date          - Display current date and time"),
+          out("  echo <teks>   - Print a message"),
+          out("  whoami        - Print current user"),
+          out("  neofetch      - Show system info"),
+          out("  about         - Tentang Adit"),
+          out("  skills        - Tech stack"),
+          out("  projects      - Daftar proyek"),
+          out("  open <app>    - Buka aplikasi (finder, safari, gallery,"),
+          out("                  contact, resume, spotify, snake, tictactoe)"),
+        ]);
+        break;
+      case "ls": {
+        const target = resolvePath(cwd, args[0] ?? "");
+        const node = getNode(fs, target);
+        if (!node) {
+          print([out(`ls: ${args[0]}: No such file or directory`, "err")]);
+        } else if (node.type === "file") {
+          print([out(target[target.length - 1])]);
+        } else {
+          const names = Object.keys(node.children).sort();
+          print(
+            names.map((n) =>
+              node.children[n].type === "dir"
+                ? out(n + "/", "dir")
+                : out(n)
+            )
+          );
+        }
+        break;
+      }
+      case "cd": {
+        const target = resolvePath(cwd, args[0] ?? "");
+        const node = getNode(fs, target);
+        if (!node) {
+          print([out(`cd: no such file or directory: ${args[0] ?? ""}`, "err")]);
+        } else if (node.type !== "dir") {
+          print([out(`cd: not a directory: ${args[0]}`, "err")]);
+        } else {
+          setCwd(target);
+        }
+        break;
+      }
+      case "cat": {
+        if (!args[0]) {
+          print([out("cat: missing file operand", "err")]);
+          break;
+        }
+        const target = resolvePath(cwd, args[0]);
+        const node = getNode(fs, target);
+        if (!node) {
+          print([out(`cat: ${args[0]}: No such file or directory`, "err")]);
+        } else if (node.type === "dir") {
+          print([out(`cat: ${args[0]}: Is a directory`, "err")]);
+        } else {
+          print(node.content.map((c) => out(c)));
+        }
+        break;
+      }
+      case "pwd":
+        print([out(`/Users/adit${cwd.length ? "/" + cwd.join("/") : ""}`)]);
+        break;
+      case "whoami":
+        print([out("adit")]);
+        break;
+      case "neofetch":
+        print([
+          out("adit@macbook", "ok"),
+          out("─────────────────────────────", "dim"),
+          out("OS: macOS (web) · Sequoia"),
+          out("Host: Portfolio Mac"),
+          out("Shell: muse-sh 1.0"),
+          out(`Role: ${data.profile.headline}`),
+          out(
+            `Stack: ${data.skillCategories
+              .flatMap((c) => c.skills.map((s) => s.name))
+              .slice(0, 8)
+              .join(" · ")}`
+          ),
+          out(
+            `Spotify: ${data.spotifyArtists.map((a) => a.name).join(" · ")}`
+          ),
         ]);
         break;
       case "about":
         print([
-          `${data.profile.heroGreeting}`,
-          `${data.profile.headline} · ${data.profile.availability}`,
-          data.profile.location,
-          data.profile.email,
+          out(`${data.profile.heroGreeting}`),
+          out(`${data.profile.headline} · ${data.profile.availability}`),
+          out(data.profile.location),
+          out(data.profile.email),
+          out("Tip: cat about/about.txt untuk versi file-nya."),
         ]);
         break;
       case "skills":
         data.skillCategories.forEach((c) =>
-          print([`${c.name}: ${c.skills.map((s) => s.name).join(" · ")}`]),
+          print([out(`${c.name}: ${c.skills.map((s) => s.name).join(" · ")}`)]),
         );
         break;
       case "projects":
         data.projects.forEach((p) =>
-          print([`• ${p.title} — ${p.techStack.join(", ")}`]),
+          print([out(`• ${p.title} — ${p.techStack.join(", ")}`)]),
         );
+        print([out("Tip: cd projects lalu ls, kemudian cat <nama-file>.")]);
         break;
       case "open": {
         const target = (args[0] || "").toLowerCase();
@@ -748,42 +986,57 @@ export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
         };
         if (apps[target]) {
           openApp(apps[target]);
-          print([`Membuka ${target}…`]);
+          print([out(`Membuka ${target}…`)]);
         } else {
-          print([`Aplikasi tidak dikenal: ${target}`]);
+          print([out(`Aplikasi tidak dikenal: ${target}`, "err")]);
         }
         break;
       }
       case "login":
         onLogin();
-        print(["Membuka halaman login…"]);
+        print([out("Membuka halaman login…")]);
         break;
       case "connect":
         print([
-          isSupabaseConfigured()
-            ? "Supabase: terhubung (data live)."
-            : "Supabase: belum dikonfigurasi (memakai snapshot lokal).",
+          out(
+            isSupabaseConfigured()
+              ? "Supabase: terhubung (data live)."
+              : "Supabase: belum dikonfigurasi (memakai snapshot lokal)."
+          ),
         ]);
         break;
       case "clear":
         setLines([]);
         break;
       case "date":
-        print([new Date().toLocaleString("id-ID")]);
+        print([out(new Date().toLocaleString("id-ID"))]);
         break;
       case "echo":
-        print([args.join(" ")]);
+        print([out(args.join(" "))]);
         break;
       default:
-        print([`Perintah tidak dikenal: ${name}. Ketik 'help'.`]);
+        print([
+          out(`zsh: command not found: ${name}`, "err"),
+          out("Ketik 'help' untuk daftar perintah.", "dim"),
+        ]);
     }
   }
   return (
     <div className="terminal" onClick={() => inputRef.current?.focus()}>
       <div className="term-body">
         {lines.map((l, i) => (
-          <div key={i} className="term-line">
-            {l}
+          <div key={i} className={`term-line${l.k ? " term-" + l.k : ""}`}>
+            {l.k === "cmd" ? (
+              <>
+                <span className="term-user">adit@macbook</span>
+                <span className="term-colon">:</span>
+                <span className="term-path">{l.path ?? "~"}</span>
+                <span className="term-dollar">$ </span>
+                {l.t}
+              </>
+            ) : (
+              l.t
+            )}
           </div>
         ))}
         <div ref={endRef} />
@@ -796,7 +1049,12 @@ export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
           setInput("");
         }}
       >
-        <span className="term-prompt">adit@portfolio:~$</span>
+        <span className="term-prompt">
+          <span className="term-user">adit@macbook</span>
+          <span className="term-colon">:</span>
+          <span className="term-path">{showPath(cwd)}</span>
+          <span className="term-dollar">$</span>
+        </span>
         <input
           ref={inputRef}
           className="term-input"
@@ -804,6 +1062,8 @@ export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
           onChange={(e) => setInput(e.target.value)}
           autoFocus
           aria-label="Perintah terminal"
+          spellCheck={false}
+          autoCapitalize="off"
         />
       </form>
     </div>

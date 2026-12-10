@@ -1,96 +1,15 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Portfolio — Adit Nugroho</title>
-<meta name="description" content="Portofolio macOS Adit Nugroho — Backend Developer, terbuka untuk proyek.">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<div id="desktop">
-  <!-- Menu bar -->
-  <header id="menubar">
-    <span class="mb-item mb-logo" title="Portfolio"><svg viewBox="0 0 384 512" width="13" height="15" fill="currentColor" aria-label="Apple"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg></span>
-    <span class="mb-item bold">Adit Nugroho Portfolio</span>
-    <span class="mb-item" data-open-app="projects">Projects</span>
-    <span class="mb-item" data-open-app="contact">Contact</span>
-    <span class="mb-item" data-open-app="resume">Resume</span>
-    <span class="mb-spacer"></span>
-    <span class="mb-item mb-ic" title="Wi-Fi"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2.5 9a15 15 0 0 1 19 0"/><path d="M5.5 12.5a10 10 0 0 1 13 0"/><path d="M8.6 16a5 5 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg></span>
-    <span class="mb-item mb-ic" title="Cari"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span>
-    <span class="mb-item mb-ic" title="Profil"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
-    <span class="mb-item mb-ic" title="Baterai"><svg viewBox="0 0 28 24" width="20" height="15" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="7" width="21" height="10" rx="2.5"/><rect x="3" y="9" width="15" height="6" rx="1" fill="currentColor" stroke="none"/><path d="M24 10.5v3" stroke-linecap="round"/></svg></span>
-    <span class="mb-item mb-clock" id="mb-clock">—</span>
-  </header>
-
-  <!-- Hero -->
-  <section id="hero">
-    <h1 id="hero-greeting">Hey, I'm Adit Nugroho</h1>
-    <span class="pill"><span id="hero-pill">Backend Developer · Terbuka untuk proyek</span></span>
-  </section>
-
-  <!-- Desktop folders -->
-  <div id="desktop-icons"></div>
-
-  <!-- Windows layer -->
-  <div id="windows"></div>
-
-  <!-- Dock -->
-  <nav id="dock"></nav>
-</div>
-
-<!-- Lightbox -->
-<div id="lightbox" role="dialog" aria-label="Pratinjau gambar">
-  <img id="lb-img" alt="Pratinjau gambar">
-  <div class="lb-bar">
-    <button class="lb-btn" id="lb-prev">&#8249; Sebelumnya</button>
-    <span id="lb-counter">1 / 1</span>
-    <button class="lb-btn" id="lb-next">Berikutnya &#8250;</button>
-    <button class="lb-btn" id="lb-close">Tutup</button>
-  </div>
-</div>
-
-<!-- Login (Admin) — hanya lewat #/login atau perintah Terminal 'login' -->
-<div id="login-view" role="dialog" aria-label="Login Admin">
-  <div class="login-card">
-    <h1>Login</h1>
-    <form id="login-form">
-      <label for="login-email">Email</label>
-      <input class="input" type="email" id="login-email" autocomplete="username" required>
-      <label for="login-password">Password</label>
-      <input class="input" type="password" id="login-password" autocomplete="current-password" required>
-      <div class="form-msg err hidden" id="login-error"></div>
-      <button class="btn primary" type="submit" id="login-submit">Login</button>
-    </form>
-    <button class="back" id="login-back">&larr; Kembali ke Desktop</button>
-  </div>
-</div>
-
-<!-- Admin dashboard -->
-<div id="admin-view" role="dialog" aria-label="Admin Portofolio">
-  <div class="admin-shell">
-    <div class="admin-top">
-      <span style="font-size:20px">&#128274;</span>
-      <h1>Admin Portofolio</h1>
-      <span class="status-pill off" id="admin-conn">Supabase: belum dikonfigurasi</span>
-      <button class="btn small" id="admin-refresh">Muat Ulang Data</button>
-      <button class="btn small danger" id="admin-logout">Keluar</button>
-      <button class="btn small" id="admin-close">Tutup &times;</button>
-    </div>
-    <div class="admin-body">
-      <aside class="admin-side" id="admin-side"></aside>
-      <main class="admin-main" id="admin-main"></main>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="js/config.js"></script>
-<script src="js/fallback-data.js"></script>
-<script src="js/app.js"></script>
-<script src="js/admin.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Portofolio macOS Adit Nugroho — Backend Developer, terbuka untuk proyek." />
+    <title>Portfolio — Adit Nugroho</title>
+    <script src="/supabase-config.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>

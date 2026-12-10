@@ -121,21 +121,40 @@ export const AVATAR_URL =
 export const RESUME_URL =
   "https://ubfabbgpsalmbiwsecft.supabase.co/storage/v1/object/public/portfolio-documents/resume/1796891276523-rosyad_aditya_nugroho_en.pdf";
 
-declare global {
-  interface Window {
-    SUPABASE_CONFIG?: { url: string; anonKey: string };
+// Anon key TIDAK PERNAH ditulis di repo, di bundle, atau di env var build.
+// Admin memasukkannya saat login; key hanya tersimpan di sessionStorage
+// tab browser ini (hilang saat tab ditutup) dan hanya dikirim ke Supabase
+// sebagai apikey header — persis tujuan key itu. Pengunjung tidak pernah
+// menerima key ini.
+const SESSION_ANON_KEY = "pm_anon_key";
+
+export function getSessionAnonKey(): string | null {
+  try {
+    return sessionStorage.getItem(SESSION_ANON_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setSessionAnonKey(key: string): void {
+  try {
+    sessionStorage.setItem(SESSION_ANON_KEY, key);
+  } catch {
+    /* abaikan */
+  }
+}
+
+export function clearSessionAnonKey(): void {
+  try {
+    sessionStorage.removeItem(SESSION_ANON_KEY);
+  } catch {
+    /* abaikan */
   }
 }
 
 export function getSupabaseConfig(): { url: string; anonKey: string } {
-  // Prioritas: environment variable (Vercel) > file public/supabase-config.js.
-  // Env var Vite (VITE_*) disisipkan saat build, jadi key tidak perlu
-  // tertulis di repo. File JS tetap didukung sebagai fallback.
-  const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
-  if (envUrl && envKey) return { url: envUrl, anonKey: envKey };
-  const c = window.SUPABASE_CONFIG;
-  if (c && c.url && c.anonKey) return c;
+  const key = getSessionAnonKey();
+  if (key) return { url: SUPABASE_URL, anonKey: key };
   return { url: SUPABASE_URL, anonKey: "PASTE_ANON_KEY_HERE" };
 }
 
@@ -144,10 +163,12 @@ export function isSupabaseConfigured(): boolean {
   return !!c.anonKey && c.anonKey !== "PASTE_ANON_KEY_HERE";
 }
 
-export function createSupabaseClient(): SupabaseClient | null {
-  if (!isSupabaseConfigured()) return null;
-  const c = getSupabaseConfig();
-  return createClient(c.url, c.anonKey);
+export function createSupabaseClient(
+  anonKey?: string
+): SupabaseClient | null {
+  const key = anonKey ?? getSessionAnonKey();
+  if (!key) return null;
+  return createClient(SUPABASE_URL, key);
 }
 
 // ---------------------------------------------------------------------------

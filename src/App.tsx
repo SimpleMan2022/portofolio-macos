@@ -1,10 +1,11 @@
 // Desktop macOS — shell: wallpaper, menu bar, hero, ikon desktop, Dock,
 // window manager (drag, cascade +26px, minimize/maximize, animasi 0.22s).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   SNAPSHOT,
+  clearSessionAnonKey,
   createSupabaseClient,
   loadLiveData,
   type PortfolioData,
@@ -204,7 +205,9 @@ function Window({
 export default function App() {
   const [data, setData] = useState<PortfolioData>(SNAPSHOT);
   const [live, setLive] = useState(false);
-  const sb: SupabaseClient | null = useMemo(() => createSupabaseClient(), []);
+  const [sb, setSb] = useState<SupabaseClient | null>(() =>
+    createSupabaseClient()
+  );
   const [wins, setWins] = useState<WinState[]>([]);
   const zRef = useRef(100);
   const [toast, setToast] = useState("");
@@ -477,6 +480,8 @@ export default function App() {
         <LoginView
           sb={sb}
           onSuccess={() => {
+            // Key sudah disimpan di session saat login; buat client-nya.
+            setSb(createSupabaseClient());
             setLoginOpen(false);
             setAdminOpen(true);
           }}
@@ -494,6 +499,8 @@ export default function App() {
           onClose={() => setAdminOpen(false)}
           onLogout={async () => {
             await sb.auth.signOut();
+            clearSessionAnonKey();
+            setSb(null);
             setAdminOpen(false);
             showToast("Keluar dari Admin.");
           }}

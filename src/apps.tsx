@@ -8,7 +8,15 @@ import type {
   PortfolioData,
   Project,
 } from "./data";
-import { fmtDate, fmtPeriod, isSupabaseConfigured, uploadFile } from "./data";
+import {
+  fmtDate,
+  fmtPeriod,
+  createSupabaseClient,
+  getSessionAnonKey,
+  isSupabaseConfigured,
+  setSessionAnonKey,
+  uploadFile,
+} from "./data";
 
 export interface AppCtx {
   data: PortfolioData;
@@ -996,29 +1004,43 @@ export function LoginView({
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [anonKey, setAnonKey] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Anon key hanya diminta kalau sesi ini belum menyimpannya.
+  const needKey = !getSessionAnonKey();
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!sb) {
+    let client = sb;
+    if (needKey) {
+      const k = anonKey.trim();
+      if (!k) {
+        setError("Login gagal. Coba lagi nanti.");
+        return;
+      }
+      // Simpan hanya di session tab ini — tidak ke repo, bundle, atau server lain.
+      setSessionAnonKey(k);
+      client = createSupabaseClient(k);
+    }
+    if (!client) {
       setError("Login gagal. Coba lagi nanti.");
       return;
     }
     setBusy(true);
     try {
-      const { data, error: err } = await sb.auth.signInWithPassword({
+      const { data, error: err } = await client.auth.signInWithPassword({
         email,
         password,
       });
       if (err || !data.user) throw new Error("bad login");
-      const { data: admin } = await sb
+      const { data: admin } = await client
         .from("admin_users")
         .select("user_id")
         .eq("user_id", data.user.id)
         .maybeSingle();
       if (!admin) {
-        await sb.auth.signOut();
+        await client.auth.signOut();
         throw new Error("not admin");
       }
       onSuccess();
@@ -1053,6 +1075,25 @@ export function LoginView({
             required
             autoComplete="current-password"
           />
+          {needKey && (
+            <>
+              <label htmlFor="login-anonkey">Anon Key Supabase</label>
+              <input
+                className="input"
+                id="login-anonkey"
+                type="password"
+                value={anonKey}
+                onChange={(e) => setAnonKey(e.target.value)}
+                required
+                autoComplete="off"
+                placeholder="eyJhbGciOi…"
+              />
+              <p className="muted" style={{ margin: "4px 0 0" }}>
+                Key hanya disimpan di tab browser ini dan hilang saat tab
+                ditutup. Tidak tertulis di repo atau di web.
+              </p>
+            </>
+          )}
           {error && <div className="form-msg err">{error}</div>}
           <button className="btn primary" type="submit" disabled={busy}>
             Login
@@ -1380,12 +1421,12 @@ export function AdminView({
                     : "belum dikonfigurasi — situs memakai snapshot lokal."}
                 </p>
                 <p className="muted">
-                  Cara aman: isi environment variable{" "}
-                  <code>VITE_SUPABASE_ANON_KEY</code> di Vercel Dashboard
-                  (Settings → Environment Variables), lalu deploy ulang —
-                  key tidak tertulis di repo. File{" "}
-                  <code>public/supabase-config.js</code> hanya fallback.
-                  Jangan pernah memasukkan service_role key ke repo.
+                  Anon key dimasukkan saat login dan hanya tersimpan di
+                  session tab browser ini — hilang saat tab ditutup. Key
+                  tidak tertulis di repo, tidak ada di kode web yang dibagikan
+                  ke pengunjung, dan tidak disimpan di Vercel. Keluar dari
+                  Admin akan menghapus key dari sesi ini. Jangan pernah
+                  memasukkan service_role key di sini.
                 </p>
               </div>
             ) : editing ? (

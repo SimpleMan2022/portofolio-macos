@@ -38,15 +38,24 @@ img { max-width: 100%; display: block; }
 /* ---------- Desktop ---------- */
 #desktop {
   position: fixed; inset: 0;
+  /* Big Sur-style flowing waves: magenta left, deep blue top-right,
+     violet bottom, with diagonal violet / sky / amber bands. */
   background:
-    radial-gradient(1200px 700px at 75% -10%, rgba(10, 132, 255, 0.28), transparent 60%),
-    radial-gradient(900px 600px at 10% 110%, rgba(120, 80, 200, 0.25), transparent 60%),
-    linear-gradient(160deg, #141a2e 0%, #0b0e14 55%, #101623 100%);
+    linear-gradient(118deg, transparent 28%, rgba(124, 58, 237, 0.5) 44%, rgba(56, 189, 248, 0.35) 52%, transparent 66%),
+    linear-gradient(62deg, transparent 42%, rgba(255, 159, 10, 0.28) 56%, transparent 72%),
+    linear-gradient(155deg, transparent 52%, rgba(56, 189, 248, 0.4) 66%, transparent 82%),
+    radial-gradient(900px 620px at 12% 28%, rgba(255, 45, 120, 0.55), transparent 62%),
+    radial-gradient(1050px 720px at 88% 8%, rgba(29, 78, 216, 0.62), transparent 62%),
+    radial-gradient(1300px 850px at 52% 112%, rgba(109, 40, 168, 0.68), transparent 64%),
+    radial-gradient(700px 500px at 78% 62%, rgba(219, 39, 119, 0.35), transparent 65%),
+    linear-gradient(160deg, #1c0b33 0%, #0b0b18 52%, #2a0a3a 100%);
   overflow: hidden;
 }
 #desktop::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(600px 300px at 50% 40%, rgba(255, 255, 255, 0.05), transparent 70%);
+  background:
+    linear-gradient(100deg, transparent 60%, rgba(255, 255, 255, 0.06) 72%, transparent 84%),
+    radial-gradient(600px 300px at 50% 40%, rgba(255, 255, 255, 0.05), transparent 70%);
 }
 
 /* ---------- Menu bar ---------- */
@@ -61,28 +70,27 @@ img { max-width: 100%; display: block; }
 #menubar .mb-item:hover { background: rgba(255, 255, 255, 0.12); }
 #menubar .mb-item.bold { font-weight: 700; }
 #menubar .mb-logo { font-size: 15px; padding: 2px 8px; }
+#menubar .mb-ic { display: inline-flex; align-items: center; padding: 3px 7px; }
+#menubar .mb-ic svg { display: block; }
 #menubar .mb-spacer { flex: 1; }
 #menubar .mb-clock { font-variant-numeric: tabular-nums; }
-#menubar .mb-badge { font-size: 11px; color: #ffd60a; border: 1px solid rgba(255, 214, 10, 0.4); border-radius: 20px; padding: 1px 8px; }
-#menubar .mb-badge.off { color: var(--muted); border-color: rgba(255, 255, 255, 0.18); }
 
 /* ---------- Hero (desktop greeting) ---------- */
 #hero {
-  position: absolute; top: 52px; left: 24px; z-index: 10; max-width: 430px;
-  background: rgba(20, 22, 30, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border); border-radius: 18px; padding: 22px 24px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%);
+  z-index: 10; width: min(860px, 92vw); text-align: center; pointer-events: none;
 }
-#hero h1 { font-size: 30px; line-height: 1.15; letter-spacing: -0.5px; font-weight: 800; }
-#hero h1 .hl { color: #ffd60a; }
+#hero h1 {
+  font-size: clamp(34px, 5.4vw, 58px); line-height: 1.12; letter-spacing: -1px;
+  font-weight: 800; color: #fff; text-shadow: 0 2px 26px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.5);
+}
 #hero .pill {
-  display: inline-flex; align-items: center; gap: 7px; margin-top: 12px;
-  background: rgba(10, 132, 255, 0.16); border: 1px solid rgba(10, 132, 255, 0.45);
-  color: #7cc4ff; font-size: 12.5px; font-weight: 600; padding: 5px 12px; border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 18px;
+  background: rgba(20, 22, 30, 0.55); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fff; font-size: 14px; font-weight: 600; padding: 8px 18px; border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
-#hero .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #30d158; box-shadow: 0 0 8px #30d158; }
-#hero p.sub { margin-top: 12px; color: #d4d4d8; font-size: 13.5px; line-height: 1.55; }
-#hero .hero-actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 .btn {
   border: 1px solid var(--border); background: rgba(255, 255, 255, 0.08); color: #fff;
   border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600;
@@ -105,6 +113,12 @@ img { max-width: 100%; display: block; }
 }
 .desk-icon:hover, .desk-icon.selected { background: rgba(255, 255, 255, 0.12); }
 .desk-icon .glyph { font-size: 34px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5)); }
+.desk-icon .glyph .di { display: inline-flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 10px; font-size: 26px; }
+.desk-icon .glyph .di-folder { background: linear-gradient(160deg, #5db4ff, #2f7fe0); color: #fff; }
+.desk-icon .glyph .di-doc { background: linear-gradient(160deg, #3a3d47, #1c1e24); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+.desk-icon .glyph .di-pdf { background: linear-gradient(160deg, #3a3d47, #1c1e24); color: #ff6961; border: 1px solid rgba(255,255,255,0.25); }
+.desk-icon .glyph .di-spotify { background: linear-gradient(160deg, #1ed760, #159947); color: #fff; border-radius: 50%; }
+.desk-icon .glyph .di-mail { background: linear-gradient(160deg, #4da3ff, #1c6fe0); color: #fff; }
 .desk-icon .label { font-size: 11.5px; margin-top: 5px; text-shadow: 0 1px 3px rgba(0,0,0,0.8); line-height: 1.25; word-break: break-word; }
 
 /* ---------- Dock ---------- */
@@ -121,7 +135,24 @@ img { max-width: 100%; display: block; }
   font-size: 26px; cursor: pointer; transition: transform 0.12s ease;
   background: linear-gradient(160deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
   border: 1px solid rgba(255, 255, 255, 0.12);
+  overflow: hidden;
 }
+.dock-item .app-glyph { font-size: 27px; line-height: 1; display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+/* App-like Dock icons (mirip artifact) */
+.dock-item.app-finder { background: linear-gradient(135deg, #4da3ff 0%, #1c7ef2 55%, #0a84ff 100%); }
+.dock-item.app-finder .app-glyph { color: #fff; font-size: 30px; }
+.dock-item.app-safari { background: linear-gradient(160deg, #ffffff 0%, #dbe4ee 100%); }
+.dock-item.app-snake { background: linear-gradient(160deg, #3ecf6e 0%, #1f9d4d 100%); }
+.dock-item.app-tictactoe { background: linear-gradient(160deg, #3a3d47 0%, #17181d 100%); }
+.dock-item.app-tictactoe .app-glyph { font-size: 15px; font-weight: 800; letter-spacing: 1px; }
+.dock-item.app-gallery { background: linear-gradient(160deg, #ffffff 0%, #e8e8ec 100%); }
+.dock-item.app-contact { background: linear-gradient(160deg, #d9a05b 0%, #a97c3f 100%); }
+.dock-item.app-terminal { background: linear-gradient(160deg, #23252b 0%, #0c0e13 100%); }
+.dock-item.app-terminal .app-glyph { color: #30d158; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; font-weight: 700; }
+.dock-item.app-spotify { background: linear-gradient(160deg, #1ed760 0%, #159947 100%); }
+.dock-item.app-spotify .app-glyph { color: #fff; font-size: 30px; }
+.dock-item.app-trash { opacity: 0.55; }
+.dock-item.app-trash:hover { opacity: 0.85; }
 .dock-item:hover { transform: translateY(-8px) scale(1.12); }
 .dock-item .run-dot {
   position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%);
@@ -185,6 +216,23 @@ img { max-width: 100%; display: block; }
 .finder-item .meta { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 .pathbar { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
 .pathbar b { color: #e4e4e7; }
+
+.finder-source { margin-top: auto; padding: 10px 8px 2px; font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+
+/* ---------- README window ---------- */
+.readme-head { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.readme-head img.avatar { width: 64px; height: 64px; flex: none; border-width: 2px; }
+.readme-head h2 { font-size: 20px; line-height: 1.25; }
+.readme-head .role { font-weight: 700; font-size: 13.5px; margin-top: 3px; }
+.readme-head .avail { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.readme-bio { line-height: 1.65; color: #d4d4d8; font-size: 13.5px; }
+.readme-meta { margin-top: 12px; font-size: 13px; line-height: 1.7; }
+.readme-meta .mail { color: var(--accent); }
+.readme-sec { margin-top: 16px; }
+.readme-sec h3 { font-size: 14px; margin-bottom: 6px; }
+.readme-sec p, .readme-sec .exp-line { font-size: 13px; line-height: 1.6; color: #d4d4d8; }
+.readme-sec .exp-line { margin-bottom: 5px; }
+.readme-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 
 /* ---------- Generic content ---------- */
 .section-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; margin-bottom: 4px; }
@@ -338,7 +386,12 @@ textarea.input { min-height: 90px; resize: vertical; }
 /* ---------- Login / Admin ---------- */
 #login-view, #admin-view {
   position: fixed; inset: 0; z-index: 9600; display: none;
-  background: linear-gradient(160deg, #141a2e 0%, #0b0e14 60%, #101623 100%);
+  background:
+    linear-gradient(118deg, transparent 28%, rgba(124, 58, 237, 0.5) 44%, rgba(56, 189, 248, 0.35) 52%, transparent 66%),
+    radial-gradient(900px 620px at 12% 28%, rgba(255, 45, 120, 0.55), transparent 62%),
+    radial-gradient(1050px 720px at 88% 8%, rgba(29, 78, 216, 0.62), transparent 62%),
+    radial-gradient(1300px 850px at 52% 112%, rgba(109, 40, 168, 0.68), transparent 64%),
+    linear-gradient(160deg, #1c0b33 0%, #0b0b18 52%, #2a0a3a 100%);
   align-items: center; justify-content: center; padding: 20px; overflow: auto;
 }
 #login-view.open, #admin-view.open { display: flex; }
@@ -347,8 +400,8 @@ textarea.input { min-height: 90px; resize: vertical; }
   border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 18px; padding: 30px 28px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6); text-align: center;
 }
-.login-card .logo { font-size: 40px; margin-bottom: 10px; }
-.login-card h1 { font-size: 21px; margin-bottom: 4px; }
+.login-card .logo { display: none; }
+.login-card h1 { font-size: 21px; margin-bottom: 20px; }
 .login-card p { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
 .login-card form { text-align: left; }
 .login-card .btn { width: 100%; margin-top: 16px; padding: 10px; }

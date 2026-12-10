@@ -157,14 +157,13 @@
       DATA.current = window.FALLBACK_DATA; DATA.live = false;
     }
     const badge = $("#data-source");
-    if (DATA.live) {
-      badge.textContent = "Supabase live";
-      badge.classList.remove("off");
-      badge.title = "Data dibaca langsung dari Supabase";
-    } else {
-      badge.textContent = "Snapshot lokal";
-      badge.classList.add("off");
-      badge.title = "Isi anon key di js/config.js untuk membaca data live dari Supabase";
+    DATA.sourceLabel = DATA.live ? "Supabase live" : "Snapshot lokal";
+    if (badge) {
+      badge.textContent = DATA.sourceLabel;
+      badge.classList.toggle("off", !DATA.live);
+      badge.title = DATA.live
+        ? "Data dibaca langsung dari Supabase"
+        : "Isi anon key di js/config.js untuk membaca data live dari Supabase";
     }
     renderHero();
     renderDesktopIcons();
@@ -174,41 +173,43 @@
   function tickClock() {
     const el = $("#mb-clock");
     if (!el) return;
-    el.textContent = new Date().toLocaleDateString("id-ID", {
-      weekday: "short", day: "numeric", month: "short"
-    }) + "  " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    const now = new Date();
+    const date = now.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" });
+    const time = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }).replace(":", ".");
+    el.textContent = date + "  " + time;
   }
 
   /* ---------------- Hero + desktop icons ---------------- */
   function renderHero() {
     const p = DATA.current.profile;
-    $("#hero-greeting").innerHTML = esc(p.hero_greeting || "Hey, I'm Adit Nugroho")
-      .replace("Adit Nugroho", '<span class="hl">Adit Nugroho</span>');
+    $("#hero-greeting").textContent = p.hero_greeting || "Hey, I'm Adit Nugroho";
     $("#hero-pill").textContent = (p.headline || "Backend Developer") + " · " + (p.availability || "Terbuka untuk proyek");
     document.title = "Portfolio — Adit Nugroho";
   }
 
+  // Dock persis seperti artifact: 9 ikon — Finder, Safari, Snake,
+  // Tic Tac Toe, Gallery, Contact, Terminal, Spotify, lalu Trash.
   const DOCK_APPS = [
-    { id: "finder",   name: "Finder",    icon: "\uD83D\uDCC1" },
-    { id: "safari",   name: "Safari",    icon: "\uD83E\uDDED" },
-    { id: "projects", name: "Projects",  icon: "\uD83D\uDCC2" },
-    { id: "gallery",  name: "Gallery",   icon: "\uD83D\uDDBC\uFE0F" },
-    { id: "about",    name: "About Me",  icon: "\uD83D\uDC64" },
-    { id: "contact",  name: "Contact",   icon: "\u2709\uFE0F" },
-    { id: "resume",   name: "Resume",    icon: "\uD83D\uDCC4" },
-    { id: "spotify",  name: "Spotify",   icon: "\uD83C\uDFB5" },
-    { id: "terminal", name: "Terminal",  icon: "\uD83D\uDCBB" },
-    { id: "snake",    name: "Snake",     icon: "\uD83D\uDC0D" },
-    { id: "tictactoe",name: "Tic Tac Toe", icon: "\u274C" }
+    { id: "finder",   name: "Finder",      icon: "&#9786;", cls: "app-finder" },
+    { id: "safari",   name: "Safari",      icon: "&#129517;", cls: "app-safari" },
+    { id: "snake",    name: "Snake",       icon: "&#128013;", cls: "app-snake" },
+    { id: "tictactoe",name: "Tic Tac Toe", icon: "X&nbsp;O<br>O&nbsp;X", cls: "app-tictactoe" },
+    { id: "gallery",  name: "Gallery",     icon: "&#127800;", cls: "app-gallery" },
+    { id: "contact",  name: "Contact",     icon: "&#128100;", cls: "app-contact" },
+    { id: "terminal", name: "Terminal",    icon: "&gt;_", cls: "app-terminal" },
+    { id: "spotify",  name: "Spotify",     icon: "&#9835;", cls: "app-spotify" }
   ];
+  // Ikon desktop di kanan: README.md, About Me, Projects, Blog, Gallery,
+  // Contact, Resume.pdf, Spotify — sama seperti artifact.
   const DESK_FOLDERS = [
-    { id: "readme",   name: "README.md", icon: "\uD83D\uDCC4", app: "readme" },
-    { id: "about",    name: "About Me",  icon: "\uD83D\uDCC1", app: "about" },
-    { id: "projects", name: "Projects",  icon: "\uD83D\uDCC1", app: "projects" },
-    { id: "safari",   name: "Blog",      icon: "\uD83D\uDCC1", app: "safari" },
-    { id: "gallery",  name: "Gallery",   icon: "\uD83D\uDCC1", app: "gallery" },
-    { id: "contact",  name: "Contact",   icon: "\uD83D\uDCC1", app: "contact" },
-    { id: "resume",   name: "Resume",    icon: "\uD83D\uDCC1", app: "resume" }
+    { id: "readme",   name: "README.md", icon: '<span class="di di-doc">&#128196;</span>', app: "readme" },
+    { id: "about",    name: "About Me",  icon: '<span class="di di-folder">&#128193;</span>', app: "about" },
+    { id: "projects", name: "Projects",  icon: '<span class="di di-folder">&#128193;</span>', app: "projects" },
+    { id: "safari",   name: "Blog",      icon: "&#129517;", app: "safari" },
+    { id: "gallery",  name: "Gallery",   icon: "&#127800;", app: "gallery" },
+    { id: "contact",  name: "Contact",   icon: '<span class="di di-mail">&#9993;</span>', app: "contact" },
+    { id: "resume",   name: "Resume.pdf", icon: '<span class="di di-pdf">&#128196;</span>', app: "resume" },
+    { id: "spotify",  name: "Spotify",   icon: '<span class="di di-spotify">&#9835;</span>', app: "spotify" }
   ];
 
   function renderDesktopIcons() {
@@ -221,11 +222,11 @@
   function renderDock() {
     const dock = $("#dock");
     dock.innerHTML = DOCK_APPS.map((a) =>
-      '<div class="dock-item" data-dock="' + a.id + '" title="' + esc(a.name) + '">' +
-      "<span>" + a.icon + '</span><span class="run-dot"></span>' +
+      '<div class="dock-item ' + (a.cls || "") + '" data-dock="' + a.id + '" title="' + esc(a.name) + '">' +
+      '<span class="app-glyph">' + a.icon + '</span><span class="run-dot"></span>' +
       '<span class="dock-tip">' + esc(a.name) + "</span></div>").join("") +
       '<div class="dock-sep"></div>' +
-      '<div class="dock-item" data-dock="trash" title="Trash"><span>\uD83D\uDDD1\uFE0F</span><span class="dock-tip">Trash</span></div>';
+      '<div class="dock-item app-trash" data-dock="trash" title="Trash"><span class="app-glyph">\uD83D\uDDD1\uFE0F</span><span class="dock-tip">Trash</span></div>';
   }
   function markRunning(appId, on) {
     const el = document.querySelector('[data-dock="' + appId + '"]');
@@ -241,8 +242,17 @@
     if (openWins[key]) { focusWindow(openWins[key]); return openWins[key]; }
     const w = Math.min(opts.width || 720, window.innerWidth - 24);
     const h = Math.min(opts.height || 520, window.innerHeight - 60);
-    const x = Math.max(12, Math.min(window.innerWidth - w - 12, 60 + (winSeq * 34) % 220));
-    const y = Math.max(42, Math.min(window.innerHeight - h - 90, 48 + (winSeq * 26) % 120));
+    let x, y;
+    if (opts.x != null || opts.y != null) {
+      x = Math.max(12, Math.min(window.innerWidth - w - 12, opts.x != null ? opts.x : 60));
+      y = Math.max(42, Math.min(window.innerHeight - h - 90, opts.y != null ? opts.y : 48));
+    } else if (opts.center) {
+      x = Math.max(12, Math.round((window.innerWidth - w) / 2));
+      y = Math.max(42, Math.round((window.innerHeight - h) / 2));
+    } else {
+      x = Math.max(12, Math.min(window.innerWidth - w - 12, 60 + (winSeq * 34) % 220));
+      y = Math.max(42, Math.min(window.innerHeight - h - 90, 48 + (winSeq * 26) % 120));
+    }
     const el = document.createElement("section");
     el.className = "window"; el.dataset.key = key; el.dataset.app = opts.appId || "";
     el.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + h + "px;";
@@ -342,6 +352,7 @@
   window.PM = {
     get data() { return DATA.current; },
     get live() { return DATA.live; },
+    get sourceLabel() { return DATA.sourceLabel || "Snapshot lokal"; },
     get client() { return sb; },
     configured: supabaseConfigured,
     esc: esc, toast: toast, fmtDate: fmtDate, fmtPeriod: fmtPeriod,
@@ -410,10 +421,28 @@
   /* ---------------- README ---------------- */
   APPS.readme = {
     open: function () {
-      return CW({ appId: "readme", key: "readme", title: "README.md", subtitle: "— TextEdit",
-        width: 560, height: 480,
-        html: '<pre style="white-space:pre-wrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;">' +
-          esc(PM.data.readmeText || "") + "</pre>" });
+      const d = PM.data, p = d.profile;
+      const stack = (d.skillCategories || []).map((c) =>
+        '<p><b>' + esc(c.name) + ":</b> " + esc(c.skills.map((s) => s.name).join(" · ")) + "</p>").join("");
+      const exps = (d.experiences || []).map((e) =>
+        '<div class="exp-line"><b>' + esc(e.title) + "</b> — " + esc(e.organization) +
+        " (" + esc(PM.fmtPeriod(e.start_date, e.end_date, e.is_current)) + ")</div>").join("");
+      return CW({ appId: "readme", key: "readme", title: "README.md",
+        width: 560, height: 600, x: 40, y: 100,
+        html: '<div class="readme-head">' +
+          (p.avatar_url ? '<img class="avatar" src="' + esc(p.avatar_url) + '" alt="Foto Adit Nugroho" onerror="this.style.display=\'none\'">' : "") +
+          "<div><h2>" + esc(p.hero_greeting || "Hey, I'm Adit Nugroho") + "</h2>" +
+          '<div class="role">' + esc(p.headline || "Backend Developer") + "</div>" +
+          '<div class="avail">' + esc(p.availability || "Terbuka untuk proyek") + "</div></div></div>" +
+          '<p class="readme-bio">' + esc(p.bio || "") + "</p>" +
+          '<div class="readme-meta"><div>\uD83D\uDCCD ' + esc(p.location || "") + "</div>" +
+          '<div><a class="mail" href="mailto:' + esc(p.email || "") + '">' + esc(p.email || "") + "</a></div></div>" +
+          '<div class="readme-sec"><h3>## Tech Stack</h3>' + (stack || '<p class="muted">Belum ada skill.</p>') + "</div>" +
+          '<div class="readme-sec"><h3>## Pengalaman</h3>' + (exps || '<p class="muted">Belum ada pengalaman.</p>') + "</div>" +
+          '<div class="readme-actions">' +
+          '<button class="btn primary" data-open-app="projects">Lihat Proyek</button>' +
+          '<button class="btn" data-open-app="resume">Buka Resume</button>' +
+          '<button class="btn" data-open-app="contact">Hubungi Saya</button></div>' });
     }
   };
 
@@ -433,6 +462,7 @@
         html: '<div class="finder"><aside class="finder-side"><h4>Favorit</h4>' +
           FINDER_SECTIONS.map((s) => '<div class="side-item" data-finder-open="' + s.id + '">' + s.icon + " " + esc(s.name) + "</div>").join("") +
           '<div class="side-item" data-finder-open="readme">\uD83D\uDCC4 README.md</div>' +
+          '<div class="finder-source">Sumber data:<br><b style="color:#e4e4e7">' + esc(PM.sourceLabel) + "</b></div>" +
           '</aside><div class="finder-main"><div class="pathbar">Macintosh HD &rsaquo; <b>Portfolio</b></div>' +
           '<div class="finder-grid">' +
           '<div class="finder-item" data-finder-open="readme"><div class="glyph">\uD83D\uDCC4</div><div class="label">README.md</div><div class="meta">Tentang pemilik</div></div>' +
@@ -630,7 +660,7 @@
             e.preventDefault();
             const msg = $("#cf-msg", body);
             const show = (txt, ok) => { msg.textContent = txt; msg.className = "form-msg " + (ok ? "ok" : "err"); };
-            if (!PM.client) { show("Supabase belum dikonfigurasi (anon key di js/config.js masih kosong), jadi pesan belum bisa dikirim.", false); return; }
+            if (!PM.client) { show("Pesan belum bisa dikirim saat ini. Silakan hubungi lewat email.", false); return; }
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true; btn.textContent = "Mengirim…";
             try {

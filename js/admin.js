@@ -49,7 +49,7 @@
     const showErr = (m) => { errBox.textContent = m; errBox.classList.remove("hidden"); };
     errBox.classList.add("hidden");
     if (!PM.configured()) {
-      showErr("Supabase belum dikonfigurasi di situs ini (anon key di js/config.js masih kosong). Isi dulu, lalu coba lagi.");
+      showErr("Login gagal. Coba lagi nanti.");
       return;
     }
     const btn = $("#login-submit");
@@ -67,7 +67,7 @@
     } catch (err) {
       showErr("Login gagal: " + (err.message || err));
     }
-    btn.disabled = false; btn.textContent = "Masuk";
+    btn.disabled = false; btn.textContent = "Login";
   });
 
   /* ---------------- Helpers Supabase ---------------- */

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Adit Nugroho</title>
+<meta name="description" content="Portofolio macOS Adit Nugroho — Backend Developer, terbuka untuk proyek.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="desktop">
+  <!-- Menu bar -->
+  <header id="menubar">
+    <span class="mb-item mb-logo" title="Portfolio">&#63743;</span>
+    <span class="mb-item bold">Portfolio</span>
+    <span class="mb-item" data-menu="Finder">Finder</span>
+    <span class="mb-item" data-menu="File">File</span>
+    <span class="mb-item" data-menu="Edit">Edit</span>
+    <span class="mb-item" data-menu="View">View</span>
+    <span class="mb-item" data-menu="Go">Go</span>
+    <span class="mb-spacer"></span>
+    <span class="mb-badge off" id="data-source" title="Sumber data">Snapshot lokal</span>
+    <span class="mb-item" id="mb-battery" title="Baterai">100%</span>
+    <span class="mb-item" id="mb-wifi" title="Wi-Fi">Wi-Fi</span>
+    <span class="mb-item mb-clock" id="mb-clock">—</span>
+  </header>
+
+  <!-- Hero -->
+  <section id="hero">
+    <h1 id="hero-greeting">Hey, I'm <span class="hl">Adit Nugroho</span></h1>
+    <span class="pill"><span class="dot"></span><span id="hero-pill">Backend Developer · Terbuka untuk proyek</span></span>
+    <p class="sub" id="hero-sub">Lulusan D4 Teknologi Rekayasa Perangkat Lunak Politeknik Negeri Medan. Membangun RESTful API, sistem informasi, dan digitalisasi proses bisnis.</p>
+    <div class="hero-actions">
+      <button class="btn primary" data-open-app="about">Tentang Saya</button>
+      <button class="btn" data-open-app="projects">Lihat Proyek</button>
+      <button class="btn" data-open-app="contact">Hubungi Saya</button>
+    </div>
+  </section>
+
+  <!-- Desktop folders -->
+  <div id="desktop-icons"></div>
+
+  <!-- Windows layer -->
+  <div id="windows"></div>
+
+  <!-- Dock -->
+  <nav id="dock"></nav>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" role="dialog" aria-label="Pratinjau gambar">
+  <img id="lb-img" alt="Pratinjau gambar">
+  <div class="lb-bar">
+    <button class="lb-btn" id="lb-prev">&#8249; Sebelumnya</button>
+    <span id="lb-counter">1 / 1</span>
+    <button class="lb-btn" id="lb-next">Berikutnya &#8250;</button>
+    <button class="lb-btn" id="lb-close">Tutup</button>
+  </div>
+</div>
+
+<!-- Login (Admin) — hanya lewat #/login atau perintah Terminal 'login' -->
+<div id="login-view" role="dialog" aria-label="Login Admin">
+  <div class="login-card">
+    <div class="logo">&#128274;</div>
+    <h1>Login Admin</h1>
+    <p>Masuk untuk mengelola portofolio.</p>
+    <form id="login-form">
+      <label for="login-email">Email</label>
+      <input class="input" type="email" id="login-email" autocomplete="username" required placeholder="email@contoh.com">
+      <label for="login-password">Password</label>
+      <input class="input" type="password" id="login-password" autocomplete="current-password" required placeholder="••••••••">
+      <div class="form-msg err hidden" id="login-error"></div>
+      <button class="btn primary" type="submit" id="login-submit">Masuk</button>
+    </form>
+    <button class="back" id="login-back">&larr; Kembali ke Desktop</button>
+  </div>
+</div>
+
+<!-- Admin dashboard -->
+<div id="admin-view" role="dialog" aria-label="Admin Portofolio">
+  <div class="admin-shell">
+    <div class="admin-top">
+      <span style="font-size:20px">&#128274;</span>
+      <h1>Admin Portofolio</h1>
+      <span class="status-pill off" id="admin-conn">Supabase: belum dikonfigurasi</span>
+      <button class="btn small" id="admin-refresh">Muat Ulang Data</button>
+      <button class="btn small danger" id="admin-logout">Keluar</button>
+      <button class="btn small" id="admin-close">Tutup &times;</button>
+    </div>
+    <div class="admin-body">
+      <aside class="admin-side" id="admin-side"></aside>
+      <main class="admin-main" id="admin-main"></main>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/fallback-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

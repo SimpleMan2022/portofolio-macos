@@ -1,7 +1,11 @@
 // ============================================================================
 // KONFIGURASI SUPABASE — Portofolio macOS (React + Vite)
 // ============================================================================
-// CARA MENGISI:
+// CARA MENGISI (disarankan):
+//   Isi environment variable VITE_SUPABASE_ANON_KEY di Vercel Dashboard
+//   (Settings > Environment Variables), lalu deploy ulang. Key tidak
+//   tertulis di repo.
+// CARA LAMA (fallback, kurang aman karena key masuk ke repo):
 //   1. Buka Supabase Dashboard > Project Settings > API.
 //   2. Salin "Project URL" dan "anon public" key.
 //   3. Tempel di bawah ini (ganti PASTE_ANON_KEY_HERE).

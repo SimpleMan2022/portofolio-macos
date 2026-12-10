@@ -1380,8 +1380,11 @@ export function AdminView({
                     : "belum dikonfigurasi — situs memakai snapshot lokal."}
                 </p>
                 <p className="muted">
-                  Anon key diatur di file <code>public/supabase-config.js</code>{" "}
-                  (ganti <code>PASTE_ANON_KEY_HERE</code>), lalu deploy ulang.
+                  Cara aman: isi environment variable{" "}
+                  <code>VITE_SUPABASE_ANON_KEY</code> di Vercel Dashboard
+                  (Settings → Environment Variables), lalu deploy ulang —
+                  key tidak tertulis di repo. File{" "}
+                  <code>public/supabase-config.js</code> hanya fallback.
                   Jangan pernah memasukkan service_role key ke repo.
                 </p>
               </div>

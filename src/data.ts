@@ -127,6 +127,12 @@ declare global {
 }
 
 export function getSupabaseConfig(): { url: string; anonKey: string } {
+  // Prioritas: environment variable (Vercel) > file public/supabase-config.js.
+  // Env var Vite (VITE_*) disisipkan saat build, jadi key tidak perlu
+  // tertulis di repo. File JS tetap didukung sebagai fallback.
+  const envUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  if (envUrl && envKey) return { url: envUrl, anonKey: envKey };
   const c = window.SUPABASE_CONFIG;
   if (c && c.url && c.anonKey) return c;
   return { url: SUPABASE_URL, anonKey: "PASTE_ANON_KEY_HERE" };

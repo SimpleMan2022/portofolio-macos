@@ -885,7 +885,8 @@ export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
         ]);
         break;
       case "ls": {
-        const target = resolvePath(cwd, args[0] ?? "");
+        // Tanpa argumen: isi direktori saat ini (cwd), bukan home.
+        const target = args[0] ? resolvePath(cwd, args[0]) : [...cwd];
         const node = getNode(fs, target);
         if (!node) {
           print([out(`ls: ${args[0]}: No such file or directory`, "err")]);

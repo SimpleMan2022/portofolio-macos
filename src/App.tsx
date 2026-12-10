@@ -61,7 +61,7 @@ const WIN_DEFAULTS: Record<string, { w: number; h: number; title: string }> = {
   tictactoe: { w: 400, h: 520, title: "Tic Tac Toe" },
 };
 
-const DOCK_APPS = [
+const DOCK_APPS: { id: string; name: string; tip: string; external?: string }[] = [
   { id: "finder", name: "Finder", tip: "Finder · Portfolio" },
   { id: "safari", name: "Safari", tip: "Safari · Articles" },
   { id: "snake", name: "Snake", tip: "Snake" },
@@ -70,6 +70,7 @@ const DOCK_APPS = [
   { id: "contact", name: "Contact", tip: "Contact" },
   { id: "terminal", name: "Terminal", tip: "Terminal · Skills" },
   { id: "spotify", name: "Spotify", tip: "Spotify" },
+  { id: "github", name: "GitHub", tip: "GitHub · SimpleMan2022", external: "https://github.com/SimpleMan2022" },
 ];
 
 const DESKTOP_ICONS = [
@@ -448,7 +449,11 @@ export default function App() {
             key={a.id}
             className={`dock-icon${bounce === a.id ? " bounce" : ""}`}
             data-tip={a.tip}
-            onClick={() => openApp(a.id)}
+            onClick={() =>
+              a.external
+                ? window.open(a.external, "_blank", "noreferrer")
+                : openApp(a.id)
+            }
             onMouseMove={(e) => {
               const el = e.currentTarget;
               const r = el.getBoundingClientRect();

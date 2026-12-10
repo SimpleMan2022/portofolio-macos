@@ -881,7 +881,8 @@ export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
           out("  skills        - Tech stack"),
           out("  projects      - Daftar proyek"),
           out("  open <app>    - Buka aplikasi (finder, safari, gallery,"),
-          out("                  contact, resume, spotify, snake, tictactoe)"),
+          out("                  contact, resume, spotify, snake, tictactoe,"),
+          out("                  github — buka GitHub di tab baru)"),
         ]);
         break;
       case "ls": {
@@ -979,6 +980,11 @@ export function TerminalApp({ data, openApp, onLogin }: AppCtx) {
         break;
       case "open": {
         const target = (args[0] || "").toLowerCase();
+        if (target === "github") {
+          window.open(data.profile.github, "_blank", "noreferrer");
+          print([out("Membuka GitHub di tab baru…")]);
+          break;
+        }
         const apps: Record<string, string> = {
           finder: "finder", safari: "safari", gallery: "gallery",
           contact: "contact", resume: "resume", spotify: "spotify",

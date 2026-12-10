@@ -593,6 +593,10 @@ const SPOTIFY_SEARCH = (name: string) =>
 export function SpotifyApp({ data }: AppCtx) {
   const [trackUrl, setTrackUrl] = useState("");
   const [embedId, setEmbedId] = useState("");
+  // Artis yang dipilih: embed artisnya menampilkan daftar lagu teratas
+  // (Top Tracks) yang bisa diputar langsung di web (preview 30 detik,
+  // tanpa login). Default: artis pertama.
+  const [selected, setSelected] = useState(data.spotifyArtists[0]);
   function addSong() {
     const m = trackUrl.match(/track\/([A-Za-z0-9]+)/);
     if (m) setEmbedId(m[1]);
@@ -602,22 +606,53 @@ export function SpotifyApp({ data }: AppCtx) {
   return (
     <div className="spotify">
       <h3 className="finder-h">Spotify — Pilihan Adit</h3>
+      <p className="muted" style={{ margin: "0 0 12px" }}>
+        Ketuk salah satu artis untuk melihat daftar lagunya dan memutar
+        langsung di sini.
+      </p>
       <div className="artist-grid">
         {data.spotifyArtists.map((a) => (
-          <a
+          <button
             key={a.name}
-            className="artist-card"
-            href={SPOTIFY_SEARCH(a.name)}
-            target="_blank"
-            rel="noreferrer"
+            type="button"
+            className={
+              "artist-card" + (selected.name === a.name ? " selected" : "")
+            }
+            onClick={() => setSelected(a)}
           >
             <span className="artist-disc">♪</span>
             <b>{a.name}</b>
             <span className="muted">{a.note}</span>
-            <span className="medium-link">Buka di Spotify ↗</span>
-          </a>
+            <span className="medium-link">
+              {selected.name === a.name
+                ? "▶ Sedang diputar di bawah"
+                : "Lihat lagu-lagunya"}
+            </span>
+          </button>
         ))}
       </div>
+      {selected && (
+        <div>
+          <iframe
+            key={selected.artistId}
+            className="spotify-embed tall"
+            src={`https://open.spotify.com/embed/artist/${selected.artistId}?utm_source=generator&theme=0`}
+            title={`Spotify — ${selected.name}`}
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          />
+          <div style={{ marginTop: 8 }}>
+            <a
+              className="medium-link"
+              href={SPOTIFY_SEARCH(selected.name)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Buka {selected.name} di Spotify ↗
+            </a>
+          </div>
+        </div>
+      )}
       <div className="add-song">
         <input
           className="input"

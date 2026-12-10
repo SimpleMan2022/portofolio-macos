@@ -111,7 +111,7 @@ export interface PortfolioData {
   skillCategories: SkillCategory[];
   experiences: Experience[];
   socialLinks: SocialLink[];
-  spotifyArtists: { name: string; note: string }[];
+  spotifyArtists: { name: string; note: string; artistId: string }[];
 }
 
 export const SUPABASE_URL = "https://ubfabbgpsalmbiwsecft.supabase.co";
@@ -390,10 +390,10 @@ export const SNAPSHOT: PortfolioData = {
     },
   ],
   spotifyArtists: [
-    { name: "Reality Club", note: "Indie rock · Jakarta" },
-    { name: "Barasuara", note: "Rock alternatif · Jakarta" },
-    { name: "Perunggu", note: "Indie rock · Jakarta" },
-    { name: "Dewa 19", note: "Rock legendaris · Indonesia" },
+    { name: "Reality Club", note: "Indie rock · Jakarta", artistId: "1DjZI46mVZZZYmmmygRnTw" },
+    { name: "Barasuara", note: "Rock alternatif · Jakarta", artistId: "5RbI1PF4n02wWKmgjk7hAE" },
+    { name: "Perunggu", note: "Indie rock · Jakarta", artistId: "0NbKRRBuiIUwS9irPvi7wD" },
+    { name: "Dewa 19", note: "Rock legendaris · Indonesia", artistId: "48bKH1ugFBhERC1rdojP9d" },
   ],
 };
 

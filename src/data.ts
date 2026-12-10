@@ -1,6 +1,7 @@
 // ============================================================================
 // Data portofolio — snapshot + Supabase live
-// Data dibaca live dari Supabase kalau public/supabase-config.js sudah diisi
+// Data dibaca live dari Supabase kalau env var VITE_SUPABASE_ANON_KEY
+// (Vercel) atau public/supabase-config.js sudah diisi
 // anon key; kalau belum, memakai SNAPSHOT di bawah ini (diambil dari Supabase
 // 2026-12-10). Jangan edit snapshot untuk mengubah konten: ubah lewat Admin
 // (#/login) atau langsung di Supabase, lalu data live yang tampil.

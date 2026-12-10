@@ -54,7 +54,7 @@ const WIN_DEFAULTS: Record<string, { w: number; h: number; title: string }> = {
   gallery: { w: 920, h: 600, title: "Gallery" },
   contact: { w: 720, h: 580, title: "Contact" },
   resume: { w: 840, h: 640, title: "Resume" },
-  spotify: { w: 660, h: 580, title: "Spotify" },
+  spotify: { w: 680, h: 720, title: "Spotify" },
   terminal: { w: 700, h: 460, title: "Terminal" },
   snake: { w: 430, h: 560, title: "Snake" },
   tictactoe: { w: 400, h: 520, title: "Tic Tac Toe" },
